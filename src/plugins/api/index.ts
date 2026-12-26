@@ -671,6 +671,26 @@ export class MusicAssistantApi {
     });
   }
 
+  /**
+   * The visible library playlists containing a library track, in library order.
+   * Pairs with the server's `music/playlists/track_playlists` command.
+   */
+  public getTrackPlaylists(track_item_id: string): Promise<Playlist[]> {
+    return this.sendCommand("music/playlists/track_playlists", {
+      track_item_id,
+    });
+  }
+
+  public getTrackPreviewUrl(
+    provider_instance_id_or_domain: string,
+    item_id: string,
+  ): Promise<string> {
+    return this.sendCommand("music/tracks/preview", {
+      provider_instance_id_or_domain,
+      item_id,
+    });
+  }
+
   public getLibraryArtistsCount(
     favorite_only: boolean = false,
     album_artists_only: boolean = false,
