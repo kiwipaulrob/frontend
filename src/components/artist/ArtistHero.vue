@@ -11,9 +11,9 @@
 
     <template v-if="item" #meta>
       <DetailHeroFacts
-        v-if="favoriteDate"
+        v-if="heroFacts.length"
         :icon="Disc"
-        :facts="[favoriteDate]"
+        :facts="heroFacts"
       />
     </template>
 
@@ -54,6 +54,7 @@ import DetailHeroSourceBadge from "@/components/details/DetailHeroSourceBadge.vu
 import DetailHeroTitle from "@/components/details/DetailHeroTitle.vue";
 import DetailHeroFacts from "@/components/details/DetailHeroFacts.vue";
 import { favoriteDateLabel } from "@/helpers/favoriteDate";
+import { trackPlayCountLabel } from "@/components/track/trackData";
 import { heroBackdrop } from "@/helpers/hero_backdrop";
 import { playMedia } from "@/helpers/play_media";
 import { gotoRadio, radioRelevant, radioSupported } from "@/helpers/radio";
@@ -79,8 +80,18 @@ const backdrop = computed(() =>
   props.item ? heroBackdrop(props.item).url : undefined,
 );
 
+const plays = computed(() =>
+  props.item ? trackPlayCountLabel(props.item) : undefined,
+);
+
 const favoriteDate = computed(() =>
   props.item ? favoriteDateLabel(props.item) : undefined,
+);
+
+const heroFacts = computed(() =>
+  [plays.value, favoriteDate.value].filter((fact): fact is string =>
+    Boolean(fact),
+  ),
 );
 
 const artistLogo = computed(() =>

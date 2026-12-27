@@ -10,6 +10,7 @@ export type TrackColumn =
   | "sources"
   | "favorite"
   | "favorite_date"
+  | "plays"
   | "duration"
   | "play"
   | "menu";
@@ -23,7 +24,8 @@ export type OptionalTrackColumn =
   | "key"
   | "energy"
   | "sources"
-  | "favorite_date";
+  | "favorite_date"
+  | "plays";
 
 export const OPTIONAL_TRACK_COLUMNS: OptionalTrackColumn[] = [
   "album",
@@ -34,11 +36,13 @@ export const OPTIONAL_TRACK_COLUMNS: OptionalTrackColumn[] = [
   "energy",
   "sources",
   "favorite_date",
+  "plays",
 ];
 
 // BPM, key and energy are only known for analysed tracks, and the sources are
 // there to check where a track plays from, so they start switched off
 const OFF_BY_DEFAULT: OptionalTrackColumn[] = [
+  "plays",
   "bpm",
   "key",
   "energy",
@@ -73,6 +77,7 @@ const COLUMN_ORDER: TrackColumn[] = [
   "sources",
   "favorite",
   "favorite_date",
+  "plays",
   "duration",
   "play",
   "menu",
@@ -85,6 +90,7 @@ const MIN_TABLE_WIDTH: Partial<Record<TrackColumn, number>> = {
   duration: 480,
   favorite: 600,
   favorite_date: 850,
+  plays: 850,
   number: 600,
   // only shown once switched on, so they outrank year; the sources column is
   // narrow, so it fits before the analysis columns do
@@ -107,6 +113,7 @@ const COLUMN_WIDTH: Record<TrackColumn, string> = {
   sources: "4.25rem",
   favorite: "2rem",
   favorite_date: "6.5rem",
+  plays: "4rem",
   duration: "3.5rem",
   play: "1.75rem",
   menu: "2.5rem",
