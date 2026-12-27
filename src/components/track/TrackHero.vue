@@ -85,6 +85,7 @@ import {
   trackPlayCountLabel,
   trackReleaseYear,
 } from "@/components/track/trackData";
+import { favoriteDateLabel } from "@/helpers/favoriteDate";
 import { gotoRadio, radioRelevant, radioSupported } from "@/helpers/radio";
 import { formatDuration } from "@/helpers/utils";
 import type { Track } from "@/plugins/api/interfaces";
@@ -120,6 +121,8 @@ const albumFacts = computed(() => {
   if (track.duration) parts.push(formatDuration(track.duration));
   const plays = trackPlayCountLabel(track);
   if (plays) parts.push(plays);
+  const favorited = favoriteDateLabel(track);
+  if (favorited) parts.push(favorited);
   return parts;
 });
 
