@@ -178,6 +178,16 @@
       </div>
 
       <div
+        v-else-if="column === 'rating'"
+        class="flex items-center gap-1.5 text-sm tabular-nums text-muted-foreground"
+      >
+        <template v-if="rating != null && 'provider_mappings' in item">
+          <StarRating :item="item" readonly />
+          <span>{{ rating }}</span>
+        </template>
+      </div>
+
+      <div
         v-else-if="column === 'duration'"
         class="text-right text-sm tabular-nums text-muted-foreground"
       >
@@ -224,7 +234,9 @@ import {
 } from "@/composables/useHoldToOpenMenu";
 import { canHoldFavorite, favoriteState } from "@/helpers/favorites";
 import { useCanonicalLocale } from "@/composables/useCanonicalLocale";
+import StarRating from "@/components/StarRating.vue";
 import { favoriteDateLabel } from "@/helpers/favoriteDate";
+import { effectiveRating } from "@/helpers/rating";
 import { formatCount } from "@/helpers/statistics_format";
 import {
   handleMediaItemClick,
@@ -316,6 +328,10 @@ const plays = computed(() =>
   "play_count" in props.item && props.item.play_count
     ? formatCount(props.item.play_count, locale.value)
     : undefined,
+);
+
+const rating = computed(() =>
+  "metadata" in props.item ? effectiveRating(props.item) : null,
 );
 
 const favoriteDate = computed(() =>

@@ -1664,6 +1664,7 @@
     "track_table": {
         "favorite_date": "Favorited",
         "plays": "Plays",
+        "rating": "Rating",
         "title": "Title",
         "track_number": "Track number",
         "year": "Year",
@@ -1682,6 +1683,9 @@
     "volume_normalization": "Volume normalization",
     "play_now_replace": "Play Now (clear queue)",
     "currently_playing": "Currently playing",
+    "rating": "Rating",
+    "rating_clear": "Clear rating",
+    "rating_stars": "{0} stars",
     "favorites_add": "Add to favorites",
     "favorites_remove": "Remove from favorites",
     "favorites_dislike": "Dislike",
