@@ -1194,6 +1194,7 @@ export class MusicAssistantApi {
     provider?: string | string[],
     genre?: number | number[],
     random_seed?: number,
+    folder?: string,
   ): Promise<Playlist[]> {
     return this.sendCommand("music/playlists/library_items", {
       favorite,
@@ -1205,6 +1206,20 @@ export class MusicAssistantApi {
       provider,
       genre,
       ...(random_seed === undefined ? {} : { random_seed }),
+      ...(folder === undefined ? {} : { folder }),
+    });
+  }
+
+  /** The distinct folder names library playlists are filed under, sorted. */
+  public getPlaylistFolders(): Promise<string[]> {
+    return this.sendCommand("music/playlists/folder_names", {});
+  }
+
+  /** File a Music Assistant playlist under a folder name; "" unfiles it. */
+  public setPlaylistFolder(itemId: string, folder: string): Promise<Playlist> {
+    return this.sendCommand("music/playlists/set_folder", {
+      item_id: itemId,
+      folder,
     });
   }
 
