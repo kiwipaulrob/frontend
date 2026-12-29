@@ -35,6 +35,7 @@ describe("visibleTrackColumns", () => {
       "favorite",
       "favorite_date",
       "plays",
+      "skips",
       "rating",
       "duration",
       "menu",
@@ -59,6 +60,16 @@ describe("visibleTrackColumns", () => {
   it("shows the play count once switched on and wide enough", () => {
     expect(visibleTrackColumns(["plays"], 2000)).toContain("plays");
     expect(visibleTrackColumns(["plays"], 849)).not.toContain("plays");
+  });
+
+  it("starts with the skip count switched off", () => {
+    const columns = visibleTrackColumns(DEFAULT_TRACK_COLUMNS, 1400);
+    expect(columns).not.toContain("skips");
+  });
+
+  it("shows the skip count once switched on and wide enough", () => {
+    expect(visibleTrackColumns(["skips"], 2000)).toContain("skips");
+    expect(visibleTrackColumns(["skips"], 849)).not.toContain("skips");
   });
 
   it("starts with the favorite date switched off", () => {

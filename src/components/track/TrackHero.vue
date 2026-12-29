@@ -86,6 +86,7 @@ import {
   bestAudioFormat,
   trackPlayCountLabel,
   trackReleaseYear,
+  trackSkipCountLabel,
 } from "@/components/track/trackData";
 import { favoriteDateLabel } from "@/helpers/favoriteDate";
 import { gotoRadio, radioRelevant, radioSupported } from "@/helpers/radio";
@@ -123,6 +124,8 @@ const albumFacts = computed(() => {
   if (track.duration) parts.push(formatDuration(track.duration));
   const plays = trackPlayCountLabel(track);
   if (plays) parts.push(plays);
+  const skips = trackSkipCountLabel(track);
+  if (skips) parts.push(skips);
   const favorited = favoriteDateLabel(track);
   if (favorited) parts.push(favorited);
   return parts;

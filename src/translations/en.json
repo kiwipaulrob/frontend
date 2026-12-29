@@ -1667,6 +1667,7 @@
     "track_table": {
         "favorite_date": "Favorited",
         "plays": "Plays",
+        "skips": "Skips",
         "rating": "Rating",
         "title": "Title",
         "track_number": "Track number",
@@ -1736,6 +1737,7 @@
     "play_shuffled": "Play shuffled",
     "played": "Played",
     "plays": "plays",
+    "skips": "skips",
     "images": "Images",
     "image_type": "Type",
     "image_source": "Source",

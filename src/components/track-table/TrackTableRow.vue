@@ -178,6 +178,13 @@
       </div>
 
       <div
+        v-else-if="column === 'skips'"
+        class="text-sm tabular-nums text-muted-foreground"
+      >
+        {{ skips }}
+      </div>
+
+      <div
         v-else-if="column === 'rating'"
         class="flex items-center gap-1.5 text-sm tabular-nums text-muted-foreground"
       >
@@ -327,6 +334,12 @@ const locale = useCanonicalLocale();
 const plays = computed(() =>
   "play_count" in props.item && props.item.play_count
     ? formatCount(props.item.play_count, locale.value)
+    : undefined,
+);
+
+const skips = computed(() =>
+  "skip_count" in props.item && props.item.skip_count
+    ? formatCount(props.item.skip_count, locale.value)
     : undefined,
 );
 
