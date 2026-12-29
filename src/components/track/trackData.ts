@@ -151,6 +151,18 @@ export function trackPlayCountLabel(
   return `${item.play_count} ${$t("plays")}`;
 }
 
+/**
+ * "1,234 skips": how often the library skipped this track (started in
+ * earnest, then abandoned before halfway), for the hero's fact line.
+ * Undefined when never skipped.
+ */
+export function trackSkipCountLabel(
+  item: Pick<Track, "skip_count">,
+): string | undefined {
+  if (!item.skip_count) return undefined;
+  return `${item.skip_count} ${$t("skips")}`;
+}
+
 /** The year the track came out: its album's, else the one of its release date. */
 export function trackReleaseYear(track: Track): number | undefined {
   if (track.album?.year) return track.album.year;

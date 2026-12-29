@@ -1662,6 +1662,7 @@
     "track_number": "Disc {0} Track {1}",
     "track_table": {
         "plays": "Plays",
+        "skips": "Skips",
         "title": "Title",
         "track_number": "Track number",
         "year": "Year",
@@ -1727,6 +1728,7 @@
     "play_shuffled": "Play shuffled",
     "played": "Played",
     "plays": "plays",
+    "skips": "skips",
     "images": "Images",
     "image_type": "Type",
     "image_source": "Source",

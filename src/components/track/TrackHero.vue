@@ -84,6 +84,7 @@ import {
   bestAudioFormat,
   trackPlayCountLabel,
   trackReleaseYear,
+  trackSkipCountLabel,
 } from "@/components/track/trackData";
 import { gotoRadio, radioRelevant, radioSupported } from "@/helpers/radio";
 import { formatDuration } from "@/helpers/utils";
@@ -120,6 +121,8 @@ const albumFacts = computed(() => {
   if (track.duration) parts.push(formatDuration(track.duration));
   const plays = trackPlayCountLabel(track);
   if (plays) parts.push(plays);
+  const skips = trackSkipCountLabel(track);
+  if (skips) parts.push(skips);
   return parts;
 });
 
