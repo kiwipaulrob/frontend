@@ -7,7 +7,7 @@
       <span v-if="$slots.lead" class="min-w-0 truncate">
         <slot name="lead" />
       </span>
-      <template v-for="(fact, index) in facts" :key="index">
+      <template v-for="(fact, index) in heroFacts" :key="index">
         <span
           v-if="index > 0 || $slots.lead"
           class="size-[3px] flex-none rounded-full bg-current opacity-60"
@@ -17,12 +17,13 @@
              lead does -->
         <span
           :class="
-            !$slots.lead && index === facts.length - 1
+            !$slots.lead && index === heroFacts.length - 1
               ? 'min-w-0 truncate'
               : 'flex-none'
           "
+          :title="fact.title"
         >
-          {{ fact }}
+          {{ fact.text }}
         </span>
       </template>
     </span>
@@ -31,11 +32,23 @@
 
 <script setup lang="ts">
 import type { Component } from "vue";
+import { computed } from "vue";
+
+/**
+ * A hero fact: plain text, or text that carries a hover title — such as a
+ * labeled date whose hover shows the full date and time.
+ */
+export type HeroFact = string | { text: string; title?: string };
 
 export interface Props {
   icon: Component;
-  // e.g. ["Playlist", "185 tracks", "11 h 44 min"], separated by dots
-  facts: string[];
+  // e.g. [album, "185 tracks", "11 h 44 min"], separated by dots
+  facts: HeroFact[];
 }
-defineProps<Props>();
+const props = defineProps<Props>();
+
+// plain strings normalized so the template reads one shape
+const heroFacts = computed(() =>
+  props.facts.map((fact) => (typeof fact === "string" ? { text: fact } : fact)),
+);
 </script>

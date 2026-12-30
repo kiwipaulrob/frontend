@@ -1,4 +1,9 @@
-import { favoriteDateLabel, formatFavoriteDate } from "@/helpers/favoriteDate";
+import {
+  favoriteDateFact,
+  favoriteDateLabel,
+  favoriteDateTooltip,
+  formatFavoriteDate,
+} from "@/helpers/favoriteDate";
 import { describe, expect, it } from "vitest";
 import { track as makeTrack } from "../../tests/fixtures/track";
 
@@ -41,5 +46,45 @@ describe("favoriteDateLabel", () => {
     const item = makeTrack({ favorite: true });
     delete (item as { date_favorited?: string | null }).date_favorited;
     expect(favoriteDateLabel(item, "en-GB")).toBeUndefined();
+  });
+});
+
+describe("favoriteDateFact", () => {
+  it("labels the date of a liked item", () => {
+    const item = makeTrack({ favorite: true, date_favorited: LIKED_AT });
+    expect(favoriteDateFact(item, "Favorited", "en-GB")).toBe(
+      "Favorited 27 Nov 2026",
+    );
+  });
+
+  it("is undefined when the item is not liked", () => {
+    expect(
+      favoriteDateFact(
+        makeTrack({ favorite: false, date_favorited: LIKED_AT }),
+        "Favorited",
+        "en-GB",
+      ),
+    ).toBeUndefined();
+  });
+});
+
+describe("favoriteDateTooltip", () => {
+  it("carries the label and the full date and time", () => {
+    const item = makeTrack({ favorite: true, date_favorited: LIKED_AT });
+    expect(favoriteDateTooltip(item, "Favorited", "en-GB")).toBe(
+      "Favorited Friday, 27 November 2026 at 20:10",
+    );
+  });
+
+  it("is undefined when the item is not liked or carries no date", () => {
+    expect(
+      favoriteDateTooltip(
+        makeTrack({ favorite: false, date_favorited: LIKED_AT }),
+        "Favorited",
+      ),
+    ).toBeUndefined();
+    expect(
+      favoriteDateTooltip(makeTrack({ favorite: true }), "Favorited"),
+    ).toBeUndefined();
   });
 });

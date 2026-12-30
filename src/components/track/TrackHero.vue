@@ -73,7 +73,9 @@ import AudioAnalysisMetadata from "@/components/AudioAnalysisMetadata.vue";
 import DetailHero from "@/components/details/DetailHero.vue";
 import DetailHeroButton from "@/components/details/DetailHeroButton.vue";
 import DetailHeroCover from "@/components/details/DetailHeroCover.vue";
-import DetailHeroFacts from "@/components/details/DetailHeroFacts.vue";
+import DetailHeroFacts, {
+  type HeroFact,
+} from "@/components/details/DetailHeroFacts.vue";
 import DetailHeroFavorite from "@/components/details/DetailHeroFavorite.vue";
 import DetailHeroStar from "@/components/details/DetailHeroStar.vue";
 import DetailHeroGenres from "@/components/details/DetailHeroGenres.vue";
@@ -88,11 +90,12 @@ import {
   trackReleaseYear,
   trackSkipCountLabel,
 } from "@/components/track/trackData";
-import { favoriteDateLabel } from "@/helpers/favoriteDate";
+import { favoriteDateFact, favoriteDateTooltip } from "@/helpers/favoriteDate";
 import { gotoRadio, radioRelevant, radioSupported } from "@/helpers/radio";
 import { formatDuration } from "@/helpers/utils";
 import type { Track } from "@/plugins/api/interfaces";
 import { isPhoneSizedScreen } from "@/plugins/breakpoint";
+import { $t } from "@/plugins/i18n";
 import { Disc, Music, Orbit } from "@lucide/vue";
 import { computed } from "vue";
 import { useRouter } from "vue-router";
@@ -118,7 +121,7 @@ const isPhone = computed(() => isPhoneSizedScreen());
 const albumFacts = computed(() => {
   const track = props.item;
   if (!track) return [];
-  const parts: string[] = [];
+  const parts: HeroFact[] = [];
   const year = trackReleaseYear(track);
   if (year) parts.push(String(year));
   if (track.duration) parts.push(formatDuration(track.duration));
@@ -126,8 +129,13 @@ const albumFacts = computed(() => {
   if (plays) parts.push(plays);
   const skips = trackSkipCountLabel(track);
   if (skips) parts.push(skips);
-  const favorited = favoriteDateLabel(track);
-  if (favorited) parts.push(favorited);
+  // a bare date reads as an unlabeled "when?"; label it, and let hover
+  // carry the full date and time
+  const label = $t("track_table.favorite_date");
+  const favorited = favoriteDateFact(track, label);
+  if (favorited) {
+    parts.push({ text: favorited, title: favoriteDateTooltip(track, label) });
+  }
   return parts;
 });
 

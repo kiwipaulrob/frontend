@@ -61,7 +61,9 @@
 import DetailHero from "@/components/details/DetailHero.vue";
 import DetailHeroButton from "@/components/details/DetailHeroButton.vue";
 import DetailHeroCover from "@/components/details/DetailHeroCover.vue";
-import DetailHeroFacts from "@/components/details/DetailHeroFacts.vue";
+import DetailHeroFacts, {
+  type HeroFact,
+} from "@/components/details/DetailHeroFacts.vue";
 import DetailHeroFavorite from "@/components/details/DetailHeroFavorite.vue";
 import DetailHeroStar from "@/components/details/DetailHeroStar.vue";
 import DetailHeroGenres from "@/components/details/DetailHeroGenres.vue";
@@ -70,7 +72,7 @@ import DetailHeroMetaLine from "@/components/details/DetailHeroMetaLine.vue";
 import DetailHeroPlayButton from "@/components/details/DetailHeroPlayButton.vue";
 import DetailHeroProviders from "@/components/details/DetailHeroProviders.vue";
 import DetailHeroSourceBadge from "@/components/details/DetailHeroSourceBadge.vue";
-import { favoriteDateLabel } from "@/helpers/favoriteDate";
+import { favoriteDateFact, favoriteDateTooltip } from "@/helpers/favoriteDate";
 import { trackPlayCountLabel } from "@/components/track/trackData";
 import { playMedia } from "@/helpers/play_media";
 import { gotoRadio, radioRelevant, radioSupported } from "@/helpers/radio";
@@ -115,7 +117,7 @@ const router = useRouter();
 const facts = computed(() => {
   const album = props.item;
   if (!album) return [];
-  const parts: string[] = [];
+  const parts: HeroFact[] = [];
   if (album.album_type !== AlbumType.UNKNOWN) {
     parts.push($t(`album_type.${album.album_type}`));
   }
@@ -128,8 +130,13 @@ const facts = computed(() => {
   if (props.duration) parts.push(formatTotalDuration(props.duration));
   const plays = trackPlayCountLabel(album);
   if (plays) parts.push(plays);
-  const favorited = favoriteDateLabel(album);
-  if (favorited) parts.push(favorited);
+  // a bare date reads as an unlabeled "when?"; label it, and let hover
+  // carry the full date and time
+  const label = $t("track_table.favorite_date");
+  const favorited = favoriteDateFact(album, label);
+  if (favorited) {
+    parts.push({ text: favorited, title: favoriteDateTooltip(album, label) });
+  }
   return parts;
 });
 

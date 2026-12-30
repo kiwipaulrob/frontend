@@ -54,8 +54,10 @@ import DetailHeroPlayButton from "@/components/details/DetailHeroPlayButton.vue"
 import DetailHeroProviders from "@/components/details/DetailHeroProviders.vue";
 import DetailHeroSourceBadge from "@/components/details/DetailHeroSourceBadge.vue";
 import DetailHeroTitle from "@/components/details/DetailHeroTitle.vue";
-import DetailHeroFacts from "@/components/details/DetailHeroFacts.vue";
-import { favoriteDateLabel } from "@/helpers/favoriteDate";
+import DetailHeroFacts, {
+  type HeroFact,
+} from "@/components/details/DetailHeroFacts.vue";
+import { favoriteDateFact, favoriteDateTooltip } from "@/helpers/favoriteDate";
 import { trackPlayCountLabel } from "@/components/track/trackData";
 import { heroBackdrop } from "@/helpers/hero_backdrop";
 import { playMedia } from "@/helpers/play_media";
@@ -86,12 +88,19 @@ const plays = computed(() =>
   props.item ? trackPlayCountLabel(props.item) : undefined,
 );
 
-const favoriteDate = computed(() =>
-  props.item ? favoriteDateLabel(props.item) : undefined,
-);
+// a bare date reads as an unlabeled "when?"; label it, and let hover
+// carry the full date and time
+const favoriteFact = computed((): HeroFact | undefined => {
+  const item = props.item;
+  if (!item) return undefined;
+  const label = $t("track_table.favorite_date");
+  const favorited = favoriteDateFact(item, label);
+  if (!favorited) return undefined;
+  return { text: favorited, title: favoriteDateTooltip(item, label) };
+});
 
 const heroFacts = computed(() =>
-  [plays.value, favoriteDate.value].filter((fact): fact is string =>
+  [plays.value, favoriteFact.value].filter((fact): fact is HeroFact =>
     Boolean(fact),
   ),
 );

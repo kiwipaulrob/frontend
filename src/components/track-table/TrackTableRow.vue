@@ -166,6 +166,7 @@
       <div
         v-else-if="column === 'favorite_date'"
         class="truncate text-sm tabular-nums text-muted-foreground"
+        :title="favoriteDateTitle"
       >
         {{ favoriteDate }}
       </div>
@@ -242,7 +243,7 @@ import {
 import { canHoldFavorite, favoriteState } from "@/helpers/favorites";
 import { useCanonicalLocale } from "@/composables/useCanonicalLocale";
 import StarRating from "@/components/StarRating.vue";
-import { favoriteDateLabel } from "@/helpers/favoriteDate";
+import { favoriteDateLabel, favoriteDateTooltip } from "@/helpers/favoriteDate";
 import { effectiveRating } from "@/helpers/rating";
 import { formatCount } from "@/helpers/statistics_format";
 import {
@@ -350,6 +351,13 @@ const rating = computed(() =>
 const favoriteDate = computed(() =>
   // BrowseFolder has no favorite state; every real media item does
   "favorite" in props.item ? favoriteDateLabel(props.item) : undefined,
+);
+
+// the column header labels the date; hover carries the full date and time
+const favoriteDateTitle = computed(() =>
+  "favorite" in props.item
+    ? favoriteDateTooltip(props.item, $t("track_table.favorite_date"))
+    : undefined,
 );
 
 const bpm = computed(() =>
