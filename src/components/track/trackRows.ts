@@ -11,6 +11,7 @@ export type TrackRowId =
   | "in_playlists"
   | "other_versions"
   | "similar_tracks"
+  | "artist_bio"
   | "provider_mappings";
 
 // default order; no row has a source picker, the server picks the
@@ -21,6 +22,7 @@ export const TRACK_ROWS: readonly RowDefinition<TrackRowId>[] = [
   { id: "in_playlists", labelKey: "in_playlists" },
   { id: "other_versions", labelKey: "other_versions" },
   { id: "similar_tracks", labelKey: "similar_tracks" },
+  { id: "artist_bio", labelKey: "artist" },
   { id: "provider_mappings", labelKey: "source_details" },
 ];
 

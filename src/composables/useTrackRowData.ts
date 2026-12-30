@@ -1,3 +1,4 @@
+import { api } from "@/plugins/api";
 import {
   loadSimilarTracks,
   loadTrackPlaylists,
@@ -27,6 +28,11 @@ export function useTrackRowData(
   const versionItems = ref<Track[]>();
   const similarItems = ref<Track[]>();
   const playlistItems = ref<Playlist[]>();
+  const artistBio = ref<{
+    name: string;
+    description?: string;
+    route: import("vue-router").RouteLocationRaw;
+  } | null>();
 
   // a new track, or new provider mappings, start from empty rows; anything
   // else (a favorite toggle, a metadata update) keeps what is already loaded
@@ -36,6 +42,7 @@ export function useTrackRowData(
     versionItems.value = undefined;
     similarItems.value = undefined;
     playlistItems.value = undefined;
+    artistBio.value = undefined;
     loadRowData();
   });
 
@@ -78,6 +85,37 @@ export function useTrackRowData(
         (items) => (playlistItems.value = items),
       );
     }
+    if (rows.includes("artist_bio") && track.value?.artists?.length) {
+      fetchOnce(
+        "artist_bio",
+        async (tr) => {
+          const mainArtist = tr.artists[0];
+          if (!mainArtist) return [];
+          try {
+            const fullArtist = await api.getArtist(
+              mainArtist.item_id,
+              mainArtist.provider,
+            );
+            return [
+              {
+                name: fullArtist.name,
+                description: fullArtist.metadata?.description || undefined,
+                route: {
+                  name: "artist",
+                  params: {
+                    itemId: mainArtist.item_id,
+                    provider: mainArtist.provider,
+                  },
+                },
+              },
+            ];
+          } catch {
+            return [];
+          }
+        },
+        (items) => (artistBio.value = items[0] ?? null),
+      );
+    }
     if (rows.includes("similar_tracks")) {
       fetchOnce(
         "similar",
@@ -87,5 +125,5 @@ export function useTrackRowData(
     }
   }
 
-  return { lyrics, appearsOnItems, versionItems, similarItems, playlistItems };
+  return { lyrics, appearsOnItems, versionItems, similarItems, playlistItems, artistBio };
 }
