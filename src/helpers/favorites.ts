@@ -157,6 +157,17 @@ export function setRatingState(
 }
 
 /**
+ * How a caller that holds an item's favorite state itself (the player, whose
+ * state lives outside the queue item) works the favorite menu entries.
+ */
+export interface FavoriteMenuOptions {
+  /** The state the entry shows, when the caller holds it apart from the item. */
+  state?: boolean | null;
+  /** Called with the new state, so the caller's own state follows the item. */
+  onStateChange?: (favorite: boolean | null) => void;
+}
+
+/**
  * Context-menu entries for the signed-in user's like on an item: "Add to
  * favorites" while it is not liked (a dislike is replaced by the like) and
  * "Remove from favorites" while it is.
@@ -169,18 +180,24 @@ export function setRatingState(
  */
 export function getFavoriteMenuItems(
   item: MediaItemTypeOrItemMapping,
+  options: FavoriteMenuOptions = {},
 ): ContextMenuItem[] {
   if (!authManager.hasScope(Scope.LIBRARY_WRITE) || !canHoldFavorite(item)) {
     return [];
   }
+  const current =
+    options.state === undefined ? favoriteState(item) : options.state;
   const change = (favorite: boolean | null) => {
-    const previous = favoriteState(item);
+    const previous =
+      options.state === undefined ? favoriteState(item) : options.state;
     setFavoriteState(item, favorite);
-    api
-      .setFavorite(item, favorite)
-      .catch(() => setFavoriteState(item, previous));
+    options.onStateChange?.(favorite);
+    api.setFavorite(item, favorite).catch(() => {
+      setFavoriteState(item, previous);
+      options.onStateChange?.(previous);
+    });
   };
-  return favoriteState(item) === true
+  return current === true
     ? [
         {
           label: "favorites_remove",
