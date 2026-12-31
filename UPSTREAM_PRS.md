@@ -293,3 +293,44 @@ Shows play counts in track listings and on album/artist/playlist pages.
 pnpm vitest run src/components/track-table/trackTableColumns.test.ts tests/components/track/TrackHero.test.ts
 ```
 17 passed.
+
+
+---
+
+## 9. Offer the playing item's like and star rating where it plays
+
+- **Branch:** `feat/now-playing-rating`
+
+## What does this implement/fix?
+
+While a track is playing, the queue-row menu and the player ⋮ menu had no favorite toggle or star rating, and the now-playing view showed no stars — you had to open the track's detail page first.
+
+- `helpers/favorites.ts` — `getFavoriteMenuItems(item)`: a single like/unlike entry (a dislike is replaced by the like), gated on library write scope; the server resolves the library copy of a provider item itself.
+- `helpers/rating.ts` — `ratingMenuSubItems(current, apply)` and `getRatingMenuItems(item)`: a `Rating` submenu with 5→1 stars and Clear, ticking the rating the item currently shows.
+- `helpers/queue_item_menu_items.ts` (fullscreen queue-row menu) and `helpers/player_menu_items.ts` (player ⋮ menu, queue context) include those entries for the playing item.
+- `layouts/default/ItemContextMenu.vue` — the library context menu's flat star entries become the same `Rating` submenu; they used translation keys (`star`, `stars`, `clear_rating`) that `en.json` never carried.
+- `layouts/default/PlayerOSD/NowPlayingRating.vue` — the playing item's stars under the artist line in the fullscreen now-playing, editable in place and kept in step with `FAVORITE_UPDATED`.
+
+## How to review
+
+- The two new helpers are shared by the three menus, so the entries look and behave the same everywhere.
+- `translations/en.json` — adds `rating_star_one`; existing `rating_stars` / `rating_clear` / `favorites_add` / `favorites_remove` are reused.
+- `tests/helpers/queue_item_menu_items.test.ts`, `tests/helpers/player_menu_items.test.ts` — like/unlike, rating tick, set-rating call, and the queue-menu-only scope.
+
+## Types of changes
+
+- [x] Enhancement to an existing feature — `enhancement`
+
+## Checklist
+
+- [x] The code change is tested and works locally.
+- [x] `oxlint`, `eslint`, `prettier`, `vue-tsc --noEmit` pass.
+- [x] vitest passes, and tests have been added/updated where applicable.
+- [x] I have read and complied with the project's [AI Policy](https://github.com/music-assistant/.github/blob/main/AI_POLICY.md) for any AI-assisted contributions.
+
+## Testing
+
+```
+pnpm vitest run tests/helpers/queue_item_menu_items.test.ts tests/helpers/player_menu_items.test.ts
+```
+76 passed.
