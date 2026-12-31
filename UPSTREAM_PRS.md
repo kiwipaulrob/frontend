@@ -299,7 +299,7 @@ pnpm vitest run src/components/track-table/trackTableColumns.test.ts tests/compo
 
 ## 9. Offer the playing item's like and star rating where it plays
 
-- **Branch:** `feat/now-playing-rating`
+- **Branch:** `feat/now-playing-rating` — the entries (3aa31336), then the like state follow-up (3eb20264) that makes the top menu and the heart share the player's favorite state
 
 ## What does this implement/fix?
 
@@ -334,3 +334,45 @@ While a track is playing, the queue-row menu and the player ⋮ menu had no favo
 pnpm vitest run tests/helpers/queue_item_menu_items.test.ts tests/helpers/player_menu_items.test.ts
 ```
 76 passed.
+
+
+---
+
+## 10. Show when a playlist was added in its header
+
+- **Branch:** `feat/playlist-date-added`
+
+## What does this implement/fix?
+
+A playlist's header said "Playlist · 404 tracks · 24 h 14 min" with no hint of when it got there. It now reads "Playlist · 404 tracks · 24 h 14 min · Added 17 Dec 2026" with the full date and time on hover.
+
+The server already sends `date_added` on a playlist (from `playlists.timestamp_added`), and the frontend `MediaItem` type already declares it, so this is a frontend-only change.
+
+## How to review
+
+- `helpers/dateFormat.ts` — `formatShortDate` / `formatFullDateTime`, the date formatting the favourite-date facts and the new added date share.
+- `helpers/favoriteDate.ts` — uses the shared formatters (behaviour unchanged).
+- `helpers/dateAdded.ts` — `dateAddedLabel` / `dateAddedFact` / `dateAddedTooltip`, mirroring the favourite-date helpers.
+- `components/playlist/PlaylistHero.vue` — the facts line appends the labelled date, omitted when the playlist carries none.
+- `translations/en.json` — adds `added: "Added"`.
+- `helpers/dateAdded.test.ts` — the helpers.
+
+## Types of changes
+
+- [x] Enhancement to an existing feature — `enhancement`
+
+## Checklist
+
+- [x] The code change is tested and works locally.
+- [x] `oxlint`, `eslint`, `prettier`, `vue-tsc --noEmit` pass.
+- [x] vitest passes, and tests have been added.
+- [x] I have read and complied with the project's [AI Policy](https://github.com/music-assistant/.github/blob/main/AI_POLICY.md) for any AI-assisted contributions.
+
+## Testing
+
+```
+pnpm vitest run src/helpers/dateAdded.test.ts src/helpers/favoriteDate.test.ts
+```
+```
+15 passed.
+```
