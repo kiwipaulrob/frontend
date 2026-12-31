@@ -42,6 +42,7 @@ const ALL_ROWS: TrackRowId[] = [
   "in_playlists",
   "other_versions",
   "similar_tracks",
+  "artist_bio",
   "provider_mappings",
 ];
 
@@ -75,6 +76,7 @@ describe("trackRows", () => {
         "appears_on",
         "in_playlists",
         "other_versions",
+        "artist_bio",
         "provider_mappings",
       ]);
 
