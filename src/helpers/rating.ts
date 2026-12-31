@@ -7,6 +7,10 @@ import {
   type MediaItemTypeOrItemMapping,
 } from "@/plugins/api/interfaces";
 import { authManager } from "@/plugins/auth";
+import { $t } from "@/plugins/i18n";
+import type { ContextMenuItem } from "@/helpers/context_menu_item";
+import { Star } from "@lucide/vue";
+import { markRaw } from "vue";
 
 /** Media types the server keeps a per-user star rating for (the favorites set). */
 export const RATABLE_MEDIA_TYPES: ReadonlySet<MediaType> = new Set([
@@ -93,4 +97,53 @@ export async function setRating(
     item.user_rating = previous;
     return false;
   }
+}
+
+/**
+ * The entries of the "Rating" submenu: every star value and the clear entry,
+ * with the rating the item currently shows ticked.
+ *
+ * :param current: The rating the menu should tick (null for none ticked).
+ * :param apply: Called with the chosen stars, or null to clear the rating.
+ */
+export function ratingMenuSubItems(
+  current: number | null,
+  apply: (rating: number | null) => void,
+): ContextMenuItem[] {
+  const subItems: ContextMenuItem[] = [5, 4, 3, 2, 1].map((stars) => ({
+    // the label doubles as the list key, so every entry needs one of its own
+    label: `rating_stars_${stars}`,
+    text: $t(stars === 1 ? "rating_star_one" : "rating_stars", [stars]),
+    selected: current === stars,
+    action: () => apply(stars),
+  }));
+  subItems.push({
+    label: "rating_clear",
+    labelArgs: [],
+    action: () => apply(null),
+  });
+  return subItems;
+}
+
+/**
+ * Context-menu entries for the signed-in user's star rating of an item: a
+ * "Rating" submenu (see ratingMenuSubItems).
+ *
+ * :param item: The item to rate; nothing is offered for an item the user may
+ *   not rate.
+ */
+export function getRatingMenuItems(
+  item: MediaItemTypeOrItemMapping | undefined,
+): ContextMenuItem[] {
+  if (!canRateItem(item)) return [];
+  return [
+    {
+      label: "rating",
+      labelArgs: [],
+      icon: markRaw(Star),
+      subItems: ratingMenuSubItems(effectiveRating(item), (rating) => {
+        void setRating(item, rating);
+      }),
+    },
+  ];
 }

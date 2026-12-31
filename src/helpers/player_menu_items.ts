@@ -20,6 +20,8 @@ import {
   isSpeakerPlayer,
 } from "@/helpers/players";
 import { getSourceOwnerName } from "@/helpers/live_sources";
+import { getFavoriteMenuItems } from "@/helpers/favorites";
+import { getRatingMenuItems } from "@/helpers/rating";
 import { isQueueTransferTarget, transferQueue } from "@/helpers/queue_transfer";
 import { getSleepTimerMenuItem, sleepTimerActive } from "@/helpers/sleep_timer";
 import { resolveExternalSource } from "@/composables/externalSource";
@@ -101,6 +103,19 @@ export const getPlayerMenuItems = (
   const isQueue = options.context === "queue";
   const isPlayer = options.context === "player";
   const hideShuffleRepeat = options.hideShuffleRepeat === true;
+
+  // the playing item's own like and star rating (queue menu only): the same
+  // actions its detail page offers, so a track can be favourited or rated
+  // straight from the player
+  if (isQueue) {
+    const playingItem = store.curQueueItem?.media_item;
+    if (playingItem) {
+      menuItems.push(
+        ...getFavoriteMenuItems(playingItem),
+        ...getRatingMenuItems(playingItem),
+      );
+    }
+  }
 
   // power off/on (player menu only)
   if (isPlayer && player?.power_control != PLAYER_CONTROL_NONE) {

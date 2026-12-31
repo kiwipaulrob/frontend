@@ -380,7 +380,12 @@ import {
 } from "@/helpers/favorites";
 import { genresShareTaxonomy } from "@/helpers/genreTaxonomy";
 import { backFromMediaDetails } from "@/helpers/navigation";
-import { canRateItem } from "@/helpers/rating";
+import {
+  canRateItem,
+  effectiveRating,
+  ratingMenuSubItems,
+  setRating,
+} from "@/helpers/rating";
 import { readGenreTagsAsIs } from "@/composables/useGenreTagsAsIs";
 import { useShareLinkPreviewMenuItem } from "@/composables/useShareLinkPreviewMenuItem";
 import { openExternalItem } from "@/helpers/open_external_item";
@@ -1132,29 +1137,25 @@ export const getContextMenuItems = async function (
         });
       }
 
-      // Bulk star rating - applies the same rating to all ratable selected items
+      // Star rating - one "Rating" submenu for the selection, applying the
+      // same stars to every ratable item (a mixed selection ticks nothing)
       const ratableItems = actionTargets.filter((item) => canRateItem(item));
       if (ratableItems.length > 0) {
-        // Only show when all selected items can be rated
-        // Use a submenu-like approach with rating options 1-5 and clear
-        const ratingOptions: number[] = [5, 4, 3, 2, 1, 0];
-        for (const rating of ratingOptions) {
-          const label =
-            rating === 0
-              ? $t("clear_rating")
-              : `${rating} ${rating === 1 ? $t("star") : $t("stars")}`;
-          contextMenuItems.push({
-            label: label,
-            labelArgs: [],
-            action: () => {
-              for (const item of ratableItems) {
-                api.setItemRating(item, rating === 0 ? null : rating);
-              }
-              eventbus.emit("clearSelection");
-            },
-            icon: Star,
-          });
-        }
+        const ratings = ratableItems.map((item) => effectiveRating(item));
+        const current = ratings.every((r) => r === ratings[0])
+          ? ratings[0]
+          : null;
+        contextMenuItems.push({
+          label: "rating",
+          labelArgs: [],
+          icon: Star,
+          subItems: ratingMenuSubItems(current, (rating) => {
+            for (const item of ratableItems) {
+              void setRating(item, rating);
+            }
+            eventbus.emit("clearSelection");
+          }),
+        });
       }
     }
   }

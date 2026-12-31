@@ -16,6 +16,7 @@ import {
   type PlayerOption,
   type PlayerQueue,
   type PlayerSource,
+  type QueueItem,
   RepeatMode,
   Scope,
 } from "@/plugins/api/interfaces";
@@ -25,6 +26,8 @@ import { mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { playerQueue } from "../fixtures/playerQueue";
 import { playerSource } from "../fixtures/playerSource";
+import { queueItem } from "../fixtures/queueItem";
+import { track } from "../fixtures/track";
 import { BUILTIN_ROLE_SCOPES, scopeChecker } from "../fixtures/scopes";
 
 const {
@@ -56,6 +59,7 @@ const {
     enabledPlugins: new Set(["milkdrop_visualizer"]),
     showFullscreenPlayer: true,
     showPlayersMenu: true,
+    curQueueItem: undefined as QueueItem | undefined,
   },
 }));
 
@@ -66,6 +70,8 @@ vi.mock("@/plugins/api", () => {
     playerCommandShuffle: vi.fn(),
     playerCommandRepeat: vi.fn(),
     queueCommandTransfer: vi.fn(),
+    setFavorite: vi.fn(() => Promise.resolve()),
+    setItemRating: vi.fn(() => Promise.resolve()),
   };
   return { api, default: api };
 });
@@ -1278,5 +1284,40 @@ describe("transfer queue", () => {
     ]);
 
     expect(device.label).toMatch(/\+1$/);
+  });
+});
+
+describe("getPlayerMenuItems playing item", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    hasScope.mockImplementation(scopeChecker(BUILTIN_ROLE_SCOPES.user));
+  });
+
+  afterEach(() => {
+    storeMock.curQueueItem = undefined;
+  });
+
+  const queueLabels = () =>
+    getPlayerMenuItems(makePlayer(), makeQueue({ items: 3 }), {
+      context: "queue",
+    }).map((item) => item.label);
+
+  it("offers liking and rating the playing track in the queue menu", () => {
+    storeMock.curQueueItem = queueItem({ media_item: track() });
+
+    expect(queueLabels()).toEqual(
+      expect.arrayContaining(["favorites_add", "rating"]),
+    );
+  });
+
+  it("leaves the playing item's entries out of the player list menu", () => {
+    storeMock.curQueueItem = queueItem({ media_item: track() });
+
+    const playerLabels = getPlayerMenuItems(makePlayer(), makeQueue(), {
+      context: "player",
+    }).map((item) => item.label);
+
+    expect(playerLabels).not.toContain("favorites_add");
+    expect(playerLabels).not.toContain("rating");
   });
 });

@@ -21,8 +21,8 @@ vi.mock("@/plugins/auth", () => ({
   authManager: { hasScope: () => true },
 }));
 
-vi.mock("@/plugins/api", () => ({
-  default: {
+const { apiMock } = vi.hoisted(() => ({
+  apiMock: {
     providers: {
       "test_provider--1": { available: true, supported_features: [] },
     },
@@ -30,8 +30,12 @@ vi.mock("@/plugins/api", () => ({
     queueCommandMoveNext: vi.fn(),
     queueCommandMoveItemEnd: vi.fn(),
     queueCommandDelete: vi.fn(),
+    setFavorite: vi.fn(() => Promise.resolve()),
+    setItemRating: vi.fn(() => Promise.resolve()),
   },
 }));
+
+vi.mock("@/plugins/api", () => ({ default: apiMock, api: apiMock }));
 
 vi.mock("@/plugins/router", () => ({
   default: { push: vi.fn() },
@@ -62,15 +66,67 @@ describe("getQueueItemMenuItems", () => {
     ]);
   });
 
-  it("adds show info for track items", () => {
+  it("adds the item's like, rating and show info for track items", () => {
     const items = getQueueItemMenuItems(queueItem({ media_item: track() }), 3);
     expect(labels(items)).toEqual([
       "play_now",
       "play_next",
+      "favorites_add",
+      "rating",
       "queue_move_end",
       "queue_delete",
       "show_info",
     ]);
+  });
+
+  it("offers removing the like of a track the user already likes", () => {
+    const items = getQueueItemMenuItems(
+      queueItem({ media_item: track({ favorite: true }) }),
+      3,
+    );
+    expect(labels(items)).toContain("favorites_remove");
+    expect(labels(items)).not.toContain("favorites_add");
+  });
+
+  it("likes a track from the queue menu, optimistically", async () => {
+    const mediaItem = track();
+    const items = getQueueItemMenuItems(queueItem({ media_item: mediaItem }), 3);
+    items.find((i) => i.label === "favorites_add")?.action?.();
+    expect(apiMock.setFavorite).toHaveBeenCalledWith(mediaItem, true);
+    expect(mediaItem.favorite).toBe(true);
+  });
+
+  it("ticks the current rating in the rating submenu", () => {
+    const items = getQueueItemMenuItems(
+      queueItem({ media_item: track({ user_rating: 4 }) }),
+      3,
+    );
+    const rating = items.find((i) => i.label === "rating");
+    expect(rating?.subItems?.map((s) => s.label)).toEqual([
+      "rating_stars_5",
+      "rating_stars_4",
+      "rating_stars_3",
+      "rating_stars_2",
+      "rating_stars_1",
+      "rating_clear",
+    ]);
+    expect(
+      rating?.subItems?.find((s) => s.label === "rating_stars_4")?.selected,
+    ).toBe(true);
+    expect(
+      rating?.subItems?.find((s) => s.label === "rating_stars_5")?.selected,
+    ).toBe(false);
+  });
+
+  it("sets a rating from the submenu", () => {
+    const mediaItem = track();
+    const items = getQueueItemMenuItems(queueItem({ media_item: mediaItem }), 3);
+    const rating = items.find((i) => i.label === "rating");
+    rating?.subItems
+      ?.find((s) => s.label === "rating_stars_5")
+      ?.action?.();
+    expect(apiMock.setItemRating).toHaveBeenCalledWith(mediaItem, 5);
+    expect(mediaItem.user_rating).toBe(5);
   });
 
   it("renders queue actions as SVG icons", () => {

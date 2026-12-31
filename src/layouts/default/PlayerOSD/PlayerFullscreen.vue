@@ -212,6 +212,9 @@
               </MarqueeText>
             </div>
 
+            <!-- the playing item's own stars, set in place like on its detail page -->
+            <NowPlayingRating class="mt-2" />
+
             <!-- subtitle: queue ended or empty; an active third party source
                  is named by the badge above instead -->
             <div v-if="queueEnded" :class="[SUBTITLE_CLASS, 'text-[0.875rem]']">
@@ -578,6 +581,7 @@ import {
 import { ImageColorPalette, formatDuration } from "@/helpers/utils";
 import { cn } from "@/lib/utils";
 import LyricsOffsetMenuControl from "@/layouts/default/PlayerOSD/LyricsOffsetMenuControl.vue";
+import NowPlayingRating from "@/layouts/default/PlayerOSD/NowPlayingRating.vue";
 import PlaybackSpeedDialog from "@/layouts/default/PlayerOSD/PlaybackSpeedDialog.vue";
 import FavoriteMenuBtn from "@/layouts/default/PlayerOSD/PlayerControlBtn/FavoriteMenuBtn.vue";
 import NextBtn from "@/layouts/default/PlayerOSD/PlayerControlBtn/NextBtn.vue";
