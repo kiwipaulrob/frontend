@@ -6,6 +6,8 @@ import {
 } from "@/helpers/radio";
 import { useShareLinkPreviewMenuItem } from "@/composables/useShareLinkPreviewMenuItem";
 import type { ContextMenuItem } from "@/helpers/context_menu_item";
+import { getFavoriteMenuItems } from "@/helpers/favorites";
+import { getRatingMenuItems } from "@/helpers/rating";
 import { openExternalItem } from "@/helpers/open_external_item";
 import { reportPlayError } from "@/helpers/play_media";
 import api from "@/plugins/api";
@@ -70,6 +72,15 @@ export const getQueueItemMenuItems = (
       icon: Orbit,
       disabled: false,
     });
+  }
+
+  // the item's own like and star rating, the same actions its detail page
+  // carries (the server resolves the library copy of a provider item itself)
+  if (mediaItem) {
+    menuItems.push(
+      ...getFavoriteMenuItems(mediaItem),
+      ...getRatingMenuItems(mediaItem),
+    );
   }
 
   // quick reorder / remove (drag the handle for fine-grained moves)
