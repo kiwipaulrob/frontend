@@ -140,6 +140,7 @@
     "players": "Players",
     "players_need_setup": "A new device was discovered that needs to be set up | {count} new devices were discovered that need to be set up",
     "playlist": "Playlist",
+    "added": "Added",
     "playlist_tracks": "Playlist tracks",
     "playlists": "Playlists",
     "previous_episode": "Previous episode",
