@@ -111,7 +111,9 @@
 import DetailHero from "@/components/details/DetailHero.vue";
 import DetailHeroButton from "@/components/details/DetailHeroButton.vue";
 import DetailHeroCover from "@/components/details/DetailHeroCover.vue";
-import DetailHeroFacts from "@/components/details/DetailHeroFacts.vue";
+import DetailHeroFacts, {
+  type HeroFact,
+} from "@/components/details/DetailHeroFacts.vue";
 import DetailHeroFavorite from "@/components/details/DetailHeroFavorite.vue";
 import DetailHeroGenres from "@/components/details/DetailHeroGenres.vue";
 import DetailHeroMetaLine from "@/components/details/DetailHeroMetaLine.vue";
@@ -125,6 +127,7 @@ import { isMusicAssistantPlaylist } from "@/helpers/playlist_access";
 import { gotoRadio, radioRelevant, radioSupported } from "@/helpers/radio";
 import { trackPlayCountLabel } from "@/components/track/trackData";
 import { formatTotalDuration } from "@/helpers/duration";
+import { dateAddedFact, dateAddedTooltip } from "@/helpers/dateAdded";
 import type {
   Playlist,
   SortDirection,
@@ -174,9 +177,10 @@ const emit = defineEmits<{
   (e: "folder"): void;
 }>();
 
-// "Playlist · 32 tracks · 2 h 1 min", without whatever is not known yet
+// "Playlist · 32 tracks · 2 h 1 min · Added 17 Dec 2026", without whatever is
+// not known yet
 const facts = computed(() => {
-  const parts = [$t("playlist")];
+  const parts: HeroFact[] = [$t("playlist")];
   if (props.trackCount) {
     parts.push(
       $t("n_tracks", props.trackCount, { named: { count: props.trackCount } }),
@@ -185,6 +189,16 @@ const facts = computed(() => {
   if (props.duration) parts.push(formatTotalDuration(props.duration));
   const plays = props.item ? trackPlayCountLabel(props.item) : undefined;
   if (plays) parts.push(plays);
+  // a bare date reads as an unlabeled "when?"; label it, and let hover carry
+  // the full date and time
+  const label = $t("added");
+  const added = props.item ? dateAddedFact(props.item, label) : undefined;
+  if (added) {
+    parts.push({
+      text: added,
+      title: props.item ? dateAddedTooltip(props.item, label) : undefined,
+    });
+  }
   return parts;
 });
 </script>

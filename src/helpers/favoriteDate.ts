@@ -1,3 +1,5 @@
+import { formatFullDateTime, formatShortDate } from "@/helpers/dateFormat";
+
 /**
  * The slice of an item the favorite date needs. Structural (rather than
  * MediaItem) because table rows carry the MediaItemType union, whose
@@ -47,13 +49,9 @@ export function favoriteDateTooltip(
   label: string,
   locale?: string,
 ): string | undefined {
-  if (item.favorite !== true || !item.date_favorited) return undefined;
-  const date = new Date(item.date_favorited);
-  if (Number.isNaN(date.getTime())) return undefined;
-  return `${label} ${new Intl.DateTimeFormat(locale, {
-    dateStyle: "full",
-    timeStyle: "short",
-  }).format(date)}`;
+  if (item.favorite !== true) return undefined;
+  const date = formatFullDateTime(item.date_favorited, locale);
+  return date ? `${label} ${date}` : undefined;
 }
 
 /** An ISO timestamp as a short locale date; undefined for missing/invalid input. */
@@ -61,12 +59,5 @@ export function formatFavoriteDate(
   value: string | null | undefined,
   locale?: string,
 ): string | undefined {
-  if (!value) return undefined;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return undefined;
-  return new Intl.DateTimeFormat(locale, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(date);
+  return formatShortDate(value, locale);
 }
