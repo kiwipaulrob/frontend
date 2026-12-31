@@ -5,6 +5,7 @@ import {
   getPlayerMenuItems,
   getPlayerSetupMenuItem,
 } from "@/helpers/player_menu_items";
+import { useCurrentItemFavorite } from "@/composables/useCurrentItemFavorite";
 import {
   PLAYER_CONTROL_NONE,
   PlayerFeature,
@@ -72,6 +73,7 @@ vi.mock("@/plugins/api", () => {
     queueCommandTransfer: vi.fn(),
     setFavorite: vi.fn(() => Promise.resolve()),
     setItemRating: vi.fn(() => Promise.resolve()),
+    subscribe: vi.fn(() => () => {}),
   };
   return { api, default: api };
 });
@@ -1308,6 +1310,24 @@ describe("getPlayerMenuItems playing item", () => {
     expect(queueLabels()).toEqual(
       expect.arrayContaining(["favorites_add", "rating"]),
     );
+  });
+
+  it("shows the playing item's state from the shared player favorite", () => {
+    storeMock.curQueueItem = queueItem({
+      media_item: track({ favorite: null }),
+    });
+    const { favorite } = useCurrentItemFavorite();
+    favorite.value = true;
+
+    const items = getPlayerMenuItems(makePlayer(), makeQueue({ items: 3 }), {
+      context: "queue",
+    });
+    const remove = items.find((item) => item.label === "favorites_remove");
+
+    expect(items.map((item) => item.label)).not.toContain("favorites_add");
+    remove?.action?.();
+    expect(favorite.value).toBeNull();
+    expect(storeMock.curQueueItem?.media_item?.favorite).toBeNull();
   });
 
   it("leaves the playing item's entries out of the player list menu", () => {

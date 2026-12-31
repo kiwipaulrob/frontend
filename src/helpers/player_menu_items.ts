@@ -22,6 +22,7 @@ import {
 import { getSourceOwnerName } from "@/helpers/live_sources";
 import { getFavoriteMenuItems } from "@/helpers/favorites";
 import { getRatingMenuItems } from "@/helpers/rating";
+import { useCurrentItemFavorite } from "@/composables/useCurrentItemFavorite";
 import { isQueueTransferTarget, transferQueue } from "@/helpers/queue_transfer";
 import { getSleepTimerMenuItem, sleepTimerActive } from "@/helpers/sleep_timer";
 import { resolveExternalSource } from "@/composables/externalSource";
@@ -110,8 +111,18 @@ export const getPlayerMenuItems = (
   if (isQueue) {
     const playingItem = store.curQueueItem?.media_item;
     if (playingItem) {
+      // the player's like state lives apart from the queue item (the server
+      // replaces the item on refresh), so the entries read and write that
+      // shared state instead of the copy on the item - the heart in the
+      // player bar and the full screen stay in step with them
+      const { favorite } = useCurrentItemFavorite();
       menuItems.push(
-        ...getFavoriteMenuItems(playingItem),
+        ...getFavoriteMenuItems(playingItem, {
+          state: favorite.value,
+          onStateChange: (value) => {
+            favorite.value = value;
+          },
+        }),
         ...getRatingMenuItems(playingItem),
       );
     }

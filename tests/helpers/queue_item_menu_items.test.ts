@@ -1,4 +1,5 @@
 import MenuItemIcon from "@/components/MenuItemIcon.vue";
+import { getFavoriteMenuItems } from "@/helpers/favorites";
 import { getQueueItemMenuItems } from "@/helpers/queue_item_menu_items";
 import type { PlayerQueue } from "@/plugins/api/interfaces";
 import { mount } from "@vue/test-utils";
@@ -90,7 +91,10 @@ describe("getQueueItemMenuItems", () => {
 
   it("likes a track from the queue menu, optimistically", async () => {
     const mediaItem = track();
-    const items = getQueueItemMenuItems(queueItem({ media_item: mediaItem }), 3);
+    const items = getQueueItemMenuItems(
+      queueItem({ media_item: mediaItem }),
+      3,
+    );
     items.find((i) => i.label === "favorites_add")?.action?.();
     expect(apiMock.setFavorite).toHaveBeenCalledWith(mediaItem, true);
     expect(mediaItem.favorite).toBe(true);
@@ -120,11 +124,12 @@ describe("getQueueItemMenuItems", () => {
 
   it("sets a rating from the submenu", () => {
     const mediaItem = track();
-    const items = getQueueItemMenuItems(queueItem({ media_item: mediaItem }), 3);
+    const items = getQueueItemMenuItems(
+      queueItem({ media_item: mediaItem }),
+      3,
+    );
     const rating = items.find((i) => i.label === "rating");
-    rating?.subItems
-      ?.find((s) => s.label === "rating_stars_5")
-      ?.action?.();
+    rating?.subItems?.find((s) => s.label === "rating_stars_5")?.action?.();
     expect(apiMock.setItemRating).toHaveBeenCalledWith(mediaItem, 5);
     expect(mediaItem.user_rating).toBe(5);
   });
@@ -176,5 +181,23 @@ describe("getQueueItemMenuItems", () => {
     });
     const items = getQueueItemMenuItems(queueItem(), 1);
     expect(items.find((i) => i.label === "queue_delete")?.disabled).toBe(false);
+  });
+});
+
+describe("getFavoriteMenuItems with the caller's own state", () => {
+  it("shows the state the caller holds and hands the change back", () => {
+    const mediaItem = track();
+    let state: boolean | null = true;
+    const items = getFavoriteMenuItems(mediaItem, {
+      state,
+      onStateChange: (value) => {
+        state = value;
+      },
+    });
+
+    expect(items.map((item) => item.label)).toEqual(["favorites_remove"]);
+    items[0].action?.();
+    expect(state).toBeNull();
+    expect(mediaItem.favorite).toBeNull();
   });
 });
