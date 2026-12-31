@@ -1,0 +1,289 @@
+# Upstream-ready PR write-ups — `kiwipaulrob/frontend`
+
+Comprehensive notes for the Music Assistant feature branches kept in this fork.
+Each branch is rebased on current upstream and tested; nothing has been pushed upstream.
+The same write-ups were used for the (now closed) draft PRs listed beside each entry.
+
+---
+
+## 1. Show a liked item's favourite date
+
+- **Branch:** `feat/favorite-date-display`
+- **pr 3881 (closed draft)**
+
+## What does this implement/fix?
+
+Shows a liked item's favourite date on its page and in track listings — in the hero facts (album, artist, track) and as a track-table column, with a full date/time tooltip.
+
+**Companion server PR:** music-assistant/server#9631 · **model**: music-assistant/models#560.
+
+## How to review
+
+- `src/helpers/favoriteDate.ts` (+`.test.ts`) — formatting helper (`favoriteDateLabel`).
+- `src/components/{album/AlbumHero,artist/ArtistHero,track/TrackHero}.vue` — hero fact.
+- `src/components/track-table/{TrackTableHeader,TrackTableRow}.vue`, `trackTableColumns.ts` (+ test) — the column.
+- `src/plugins/api/interfaces.ts`, `src/translations/en.json` — the `date_favorited` field and labels.
+
+## Types of changes
+
+- [x] Enhancement to an existing feature — `enhancement`
+
+## Checklist
+
+- [x] The code change is tested and works locally.
+- [x] `pre-commit run --all-files` passes.
+- [x] `pytest`/vitest passes, and tests have been added/updated where applicable.
+- [x] The companion server PR is linked.
+- [x] I have read and complied with the project's [AI Policy](https://github.com/music-assistant/.github/blob/main/AI_POLICY.md) for any AI-assisted contributions.
+
+## Testing
+
+```
+pnpm vitest run src/helpers/favoriteDate.test.ts src/components/track-table/trackTableColumns.test.ts
+```
+18 passed.
+
+---
+
+## 2. Manage and filter library playlists by folder
+
+- **Branch:** `feat/playlist-folders`
+- **pr 3882 (closed draft)**
+
+## What does this implement/fix?
+
+Manages and filters library playlists by folder in the UI: the playlist folder filter offered in the Filters panel, and creating/moving playlists in folders.
+
+**Companion server PR:** music-assistant/server#9632 · **model**: music-assistant/models#561.
+
+## How to review
+
+- `src/helpers/playlist_folders.ts` (+ test) — folder helpers.
+- `src/composables/useListingFilters.ts` (+ test) — the folder filter in the Filters panel.
+- playlist management UI — setting/clearing a folder on a library playlist.
+
+## Types of changes
+
+- [x] New feature (non-breaking change which adds functionality) — `new-feature`
+
+## Checklist
+
+- [x] The code change is tested and works locally.
+- [x] `pre-commit run --all-files` passes.
+- [x] vitest passes, and tests have been added/updated where applicable.
+- [x] The companion server PR is linked.
+- [x] I have read and complied with the project's [AI Policy](https://github.com/music-assistant/.github/blob/main/AI_POLICY.md) for any AI-assisted contributions.
+
+## Testing
+
+```
+pnpm vitest run src/helpers/playlist_folders.test.ts tests/composables/useListingFilters.test.ts
+```
+7 passed.
+
+---
+
+## 3. Add metadata rules to the smart playlist builder
+
+- **Branch:** `feat/smart-metadata-rules`
+- **pr 3883 (closed draft)**
+
+## What does this implement/fix?
+
+Adds the metadata rules (the new rule fields) to the smart playlist builder form, so a user can build rules on them.
+
+**Companion server PR:** smart-metadata-server (smart playlist metadata bounds).
+
+## How to review
+
+- `src/composables/smart_playlist/useSmartPlaylistRulesForm.ts` (+ test) — the new rule inputs and their plumbing.
+- Rule labels in translations.
+
+## Types of changes
+
+- [x] Enhancement to an existing feature — `enhancement`
+
+## Checklist
+
+- [x] The code change is tested and works locally.
+- [x] `pre-commit run --all-files` passes.
+- [x] vitest passes, and tests have been added/updated where applicable.
+- [x] The companion server PR is linked.
+- [x] I have read and complied with the project's [AI Policy](https://github.com/music-assistant/.github/blob/main/AI_POLICY.md) for any AI-assisted contributions.
+
+## Testing
+
+```
+pnpm vitest run tests/composables/smart_playlist/useSmartPlaylistRulesForm.test.ts
+```
+10 passed.
+
+---
+
+## 4. Show and set star ratings on detail pages and in track listings
+
+- **Branch:** `feat/star-rating`
+- **pr 3884 (closed draft)**
+
+## What does this implement/fix?
+
+Shows and sets per-user star ratings on detail pages and in track listings.
+
+**Companion server PR:** user-rating-server (`music/ratings/set_item`) · **model**: `FavoriteUpdate.rating`.
+
+## How to review
+
+- `src/helpers/rating.ts` (+ test) — rating conversion/normalization helpers.
+- Hero/detail components — showing and setting the star rating.
+- `track-table` — the rating column in listings.
+- `plugins/api/interfaces.ts`, `translations/en.json`.
+
+## Types of changes
+
+- [x] New feature (non-breaking change which adds functionality) — `new-feature`
+
+## Checklist
+
+- [x] The code change is tested and works locally.
+- [x] `pre-commit run --all-files` passes.
+- [x] vitest passes, and tests have been added/updated where applicable.
+- [x] The companion server PR is linked.
+- [x] I have read and complied with the project's [AI Policy](https://github.com/music-assistant/.github/blob/main/AI_POLICY.md) for any AI-assisted contributions.
+
+## Testing
+
+```
+pnpm vitest run src/components/track-table/trackTableColumns.test.ts src/helpers/rating.test.ts
+```
+18 passed.
+
+---
+
+## 5. Add inline artist biography row to track details page
+
+- **Branch:** `feat/track-artist-bio`
+- **pr 3885 (closed draft)**
+
+## What does this implement/fix?
+
+Adds an inline artist biography row to the track details page, so the artist story is visible while on a track.
+
+## How to review
+
+- `src/views/TrackDetails.vue` — the biography block.
+- Related helpers/API types.
+
+## Types of changes
+
+- [x] Enhancement to an existing feature — `enhancement`
+
+## Checklist
+
+- [x] The code change is tested and works locally.
+- [x] `pre-commit run --all-files` passes.
+- [x] vitest passes (no new tests; existing TrackDetails tests pass).
+- [x] I have read and complied with the project's [AI Policy](https://github.com/music-assistant/.github/blob/main/AI_POLICY.md) for any AI-assisted contributions.
+
+---
+
+## 6. Add Follow Now Playing toggle to Track Details
+
+- **Branch:** `feat/track-details-follow`
+- **pr 3886 (closed draft)**
+
+## What does this implement/fix?
+
+Adds a "Follow Now Playing" toggle to Track Details: when enabled the track page follows whatever the active player is playing.
+
+## How to review
+
+- `src/store` watch on `activePlayer?.current_media?.uri` driving `followPlaying`.
+- `src/views/TrackDetails.vue` — toggle + follow logic.
+
+## Types of changes
+
+- [x] New feature (non-breaking change which adds functionality) — `new-feature`
+
+## Checklist
+
+- [x] The code change is tested and works locally.
+- [x] `pre-commit run --all-files` passes.
+- [x] vitest passes.
+- [x] I have read and complied with the project's [AI Policy](https://github.com/music-assistant/.github/blob/main/AI_POLICY.md) for any AI-assisted contributions.
+
+---
+
+## 7. Add an In your playlists row to the track page
+
+- **Branch:** `feat/track-playlists-row`
+- **pr 3887 (closed draft)**
+
+## What does this implement/fix?
+
+Adds an "In your playlists" row to the track page, listing the library playlists this track belongs to (from the server's `music/playlists/track_playlists`).
+
+**Companion server PR:** music-assistant/server#9633 (track_playlists reverse lookup).
+
+## How to review
+
+- `src/components/track/trackData.ts` (+ test) and `tests/composables/useTrackRowData.test.ts` — the row data.
+- `src/views/TrackDetails.vue` (+ test) — rendering the row.
+- API interfaces for the new command.
+
+## Types of changes
+
+- [x] New feature (non-breaking change which adds functionality) — `new-feature`
+
+## Checklist
+
+- [x] The code change is tested and works locally.
+- [x] `pre-commit run --all-files` passes.
+- [x] vitest passes, and tests have been added/updated where applicable.
+- [x] The companion server PR is linked.
+- [x] I have read and complied with the project's [AI Policy](https://github.com/music-assistant/.github/blob/main/AI_POLICY.md) for any AI-assisted contributions.
+
+## Testing
+
+```
+pnpm vitest run src/components/track/trackData.test.ts tests/components/track/trackRows.test.ts tests/composables/useTrackRowData.test.ts tests/views/TrackDetails.test.ts
+```
+27 passed.
+
+---
+
+## 8. Show play counts in track listings and on album/artist/playlist pages
+
+- **Branch:** `feat/track-play-count-row`
+- **pr 3888 (closed draft)**
+
+## What does this implement/fix?
+
+Shows play counts in track listings and on album/artist/playlist pages.
+
+**Companion server PR:** music-assistant/server#9636 · **model**: music-assistant/models#562.
+
+## How to review
+
+- `src/components/track/trackData.ts` — `trackPlayCountLabel`.
+- `src/components/track-table/*` — the play-count column in listings.
+- `src/components/{album/AlbumHero,artist/ArtistHero,playlist/PlaylistHero}.vue` — the totals.
+- `tests/components/track/TrackHero.test.ts`, `trackTableColumns.test.ts`.
+
+## Types of changes
+
+- [x] Enhancement to an existing feature — `enhancement`
+
+## Checklist
+
+- [x] The code change is tested and works locally.
+- [x] `pre-commit run --all-files` passes.
+- [x] vitest passes, and tests have been added/updated where applicable.
+- [x] The companion server PR is linked.
+- [x] I have read and complied with the project's [AI Policy](https://github.com/music-assistant/.github/blob/main/AI_POLICY.md) for any AI-assisted contributions.
+
+## Testing
+
+```
+pnpm vitest run src/components/track-table/trackTableColumns.test.ts tests/components/track/TrackHero.test.ts
+```
+17 passed.
