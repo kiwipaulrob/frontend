@@ -144,6 +144,14 @@ export const routes: RouteRecordRaw[] = [
       },
     ],
   },
+  // iTunes-style library window: it draws its own window chrome, so it is a
+  // top-level route outside the app layout.
+  {
+    path: "/itunes",
+    name: "itunes",
+    component: () =>
+      import(/* webpackChunkName: "itunes" */ "@/views/itunes/iTunesShell.vue"),
+  },
   // Now-playing kiosk route for casting a player's fullscreen view; top-level like /party so it renders without nav/player chrome.
   {
     path: "/now-playing",

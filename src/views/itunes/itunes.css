@@ -1,0 +1,822 @@
+/* iTunes 12 style library window. All rules are scoped under .itunes-window so
+   none of this leaks into the normal Music Assistant chrome. */
+
+.itunes-window {
+  --itunes-row-height: 22px;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: #e6e7e9;
+  color: #1d1d1f;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  line-height: 1.35;
+  user-select: none;
+}
+
+.itunes-window button {
+  font: inherit;
+  color: inherit;
+}
+
+/* --- top toolbar ---------------------------------------------------------- */
+
+.itunes-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 auto;
+  height: 60px;
+  padding: 0 12px;
+  background: linear-gradient(#f5f5f6, #d6d7da);
+  border-bottom: 1px solid #9d9ea2;
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+
+.itunes-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+
+.itunes-lights {
+  display: flex;
+  gap: 6px;
+  padding-right: 4px;
+}
+
+.itunes-light {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+}
+
+.itunes-light--red {
+  background: radial-gradient(circle at 35% 30%, #ff8a80, #ff5f57 60%, #d6453d);
+}
+
+.itunes-light--yellow {
+  background: radial-gradient(circle at 35% 30%, #ffe08a, #ffbd2e 60%, #dea123);
+}
+
+.itunes-light--green {
+  background: radial-gradient(circle at 35% 30%, #b8f07a, #28c840 60%, #1aab29);
+}
+
+.itunes-library-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #2b2b2e;
+  padding-right: 4px;
+}
+
+.itunes-tabs {
+  display: flex;
+  gap: 1px;
+  padding: 2px;
+  background: #c3c4c8;
+  border-radius: 4px;
+  box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.15);
+}
+
+.itunes-tab {
+  padding: 2px 12px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  font-size: 11px;
+  color: #3a3a3d;
+  cursor: pointer;
+}
+
+.itunes-tab:hover {
+  color: #111;
+}
+
+.itunes-tab--active {
+  background: linear-gradient(#ffffff, #e9e9ea);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+  font-weight: 600;
+  color: #1d1d1f;
+}
+
+.itunes-toolbar-center {
+  display: flex;
+  flex: 1 1 auto;
+  justify-content: center;
+  min-width: 0;
+}
+
+.itunes-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+
+.itunes-search {
+  width: 190px;
+  height: 22px;
+  padding: 0 10px 0 24px;
+  border: 1px solid #a9aaae;
+  border-radius: 12px;
+  background: #ffffff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='7' cy='7' r='4.5' fill='none' stroke='%23888' stroke-width='1.5'/%3E%3Cpath d='M10.5 10.5L14 14' stroke='%23888' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E")
+    6px center / 12px 12px no-repeat;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
+  font-size: 11px;
+  color: #333;
+  outline: none;
+  user-select: text;
+}
+
+.itunes-search:focus {
+  border-color: #5b9be0;
+  box-shadow: 0 0 0 2px rgba(91, 155, 224, 0.35);
+}
+
+.itunes-player-select {
+  height: 22px;
+  max-width: 150px;
+  border: 1px solid #a9aaae;
+  border-radius: 4px;
+  background: linear-gradient(#fbfbfb, #e4e5e7);
+  font-size: 11px;
+  color: #2b2b2e;
+}
+
+/* --- LCD ------------------------------------------------------------------ */
+
+.itunes-lcd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 560px;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid #0b0b0c;
+  border-radius: 6px;
+  background:
+    radial-gradient(
+      120% 140% at 50% 0%,
+      rgba(255, 255, 255, 0.16),
+      transparent 46%
+    ),
+    linear-gradient(#3c3d40, #1a1a1c 55%, #101012);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 1px 2px rgba(0, 0, 0, 0.5);
+  color: #f4f4f5;
+  overflow: hidden;
+}
+
+.itunes-lcd--empty .itunes-lcd-title {
+  color: #8b8c90;
+  font-weight: 400;
+}
+
+.itunes-lcd-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+.itunes-lcd-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #e8e8ea;
+  cursor: pointer;
+}
+
+.itunes-lcd-button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.itunes-lcd-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.itunes-lcd-button--play {
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(#5a5b5f, #2e2f32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.itunes-lcd-button--play:hover:not(:disabled) {
+  background: linear-gradient(#6a6b70, #3a3b3f);
+}
+
+.itunes-lcd-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-left: 4px;
+}
+
+.itunes-lcd-title,
+.itunes-lcd-subtitle {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.itunes-lcd-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.itunes-lcd-subtitle {
+  font-size: 10px;
+  color: #a9abb1;
+}
+
+.itunes-lcd-time {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex: 0 0 auto;
+  min-width: 82px;
+  gap: 3px;
+}
+
+.itunes-lcd-time-row {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  font-size: 10px;
+  color: #c9cbd0;
+  font-variant-numeric: tabular-nums;
+}
+
+.itunes-lcd-elapsed {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.itunes-lcd-scrubber {
+  width: 100%;
+  height: 4px;
+  accent-color: #4a95e8;
+  cursor: pointer;
+}
+
+.itunes-lcd-upnext {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  height: 22px;
+  padding: 0 9px;
+  border: 1px solid #0c0c0d;
+  border-radius: 4px;
+  background: linear-gradient(#55565a, #333438);
+  color: #f1f1f2;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.itunes-lcd-upnext--active {
+  background: linear-gradient(#3b78c4, #2b5fa3);
+  border-color: #1f4a80;
+}
+
+.itunes-volume {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.itunes-volume input[type="range"] {
+  width: 72px;
+  height: 4px;
+  accent-color: #4a95e8;
+}
+
+/* --- main body ------------------------------------------------------------ */
+
+.itunes-body {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.itunes-sidebar {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 228px;
+  min-height: 0;
+  background: #e9eaeb;
+  border-right: 1px solid #b6b7ba;
+}
+
+.itunes-sidebar-scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 6px 0 10px;
+}
+
+.itunes-sidebar-heading {
+  padding: 10px 14px 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #86878b;
+}
+
+.itunes-sidebar-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 3px 10px 3px 14px;
+  border: 0;
+  background: transparent;
+  color: #2a2a2d;
+  text-align: left;
+  cursor: pointer;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.itunes-sidebar-row:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.itunes-sidebar-row--active {
+  background: linear-gradient(#4b95e6, #2f7cd2);
+  color: #ffffff;
+}
+
+.itunes-sidebar-row--active:hover {
+  background: linear-gradient(#4b95e6, #2f7cd2);
+}
+
+.itunes-sidebar-caret {
+  display: inline-flex;
+  width: 12px;
+  flex: 0 0 12px;
+  font-size: 8px;
+  color: #6e6f73;
+  justify-content: center;
+}
+
+.itunes-sidebar-row--active .itunes-sidebar-caret {
+  color: #ffffff;
+}
+
+.itunes-sidebar-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.itunes-sidebar-play-count {
+  margin-left: auto;
+  font-size: 10px;
+  color: #8a8b8f;
+  font-variant-numeric: tabular-nums;
+}
+
+.itunes-sidebar-row--active .itunes-sidebar-play-count {
+  color: #dbe8fa;
+}
+
+.itunes-sidebar-footer {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border-top: 1px solid #c2c3c6;
+  background: #e1e2e4;
+}
+
+.itunes-sidebar-footer button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  margin-right: 6px;
+  padding: 0 8px;
+  border: 1px solid #b2b3b7;
+  border-radius: 4px;
+  background: linear-gradient(#fbfbfb, #e2e3e5);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.itunes-sidebar-footer button:hover:not(:disabled) {
+  background: linear-gradient(#ffffff, #ececee);
+}
+
+.itunes-sidebar-footer button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* --- songs table ---------------------------------------------------------- */
+
+.itunes-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: #ffffff;
+}
+
+.itunes-songs {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  background: #ffffff;
+}
+
+.itunes-table-head,
+.itunes-row {
+  display: grid;
+  grid-template-columns: var(--itunes-columns);
+  align-items: center;
+  column-gap: 0;
+}
+
+.itunes-table-head {
+  flex: 0 0 auto;
+  height: 20px;
+  background: linear-gradient(#f7f7f8, #e9eaec);
+  border-bottom: 1px solid #b8b9bd;
+  color: #4a4a4e;
+  font-size: 11px;
+}
+
+.itunes-head-cell {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 100%;
+  padding: 0 6px;
+  border-right: 1px solid #d2d3d6;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.itunes-head-cell:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.itunes-head-cell--sorted {
+  background: linear-gradient(#e2e3e5, #d2d3d6);
+  font-weight: 600;
+  color: #1d1d1f;
+}
+
+.itunes-head-cell--right {
+  justify-content: flex-end;
+}
+
+.itunes-sort-glyph {
+  font-size: 8px;
+}
+
+.itunes-table-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  outline: none;
+}
+
+.itunes-row {
+  height: var(--itunes-row-height);
+  font-size: 12px;
+  color: #202022;
+  cursor: default;
+}
+
+.itunes-row:nth-child(odd) {
+  background: #ffffff;
+}
+
+.itunes-row:nth-child(even) {
+  background: #f5f6f8;
+}
+
+.itunes-row:hover {
+  background: #eef4fb;
+}
+
+.itunes-row--selected,
+.itunes-row--selected:hover {
+  background: linear-gradient(#4b95e6, #2f7cd2);
+  color: #ffffff;
+}
+
+.itunes-cell {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 6px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.itunes-cell--center {
+  justify-content: center;
+}
+
+.itunes-cell--right {
+  justify-content: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+
+.itunes-cell--title {
+  font-weight: 500;
+}
+
+.itunes-row--selected .itunes-cell--right,
+.itunes-row--selected .itunes-cell--muted {
+  color: #e8f1fd;
+}
+
+.itunes-cell--muted {
+  color: #63656b;
+}
+
+.itunes-empty {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  color: #8b8c90;
+  font-size: 13px;
+}
+
+.itunes-statusbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 0 0 auto;
+  height: 24px;
+  padding: 0 10px;
+  background: linear-gradient(#f7f7f8, #e5e6e8);
+  border-top: 1px solid #b8b9bd;
+  color: #55565a;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.itunes-statusbar-spacer {
+  flex: 1 1 auto;
+}
+
+.itunes-statusbar label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+/* --- panels --------------------------------------------------------------- */
+
+.itunes-upnext {
+  display: flex;
+  flex: 0 0 264px;
+  flex-direction: column;
+  min-height: 0;
+  background: #f3f4f5;
+  border-left: 1px solid #b6b7ba;
+}
+
+.itunes-panel-title {
+  flex: 0 0 auto;
+  padding: 8px 12px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6f7074;
+  border-bottom: 1px solid #cfd0d3;
+}
+
+.itunes-upnext-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 4px 0;
+}
+
+.itunes-upnext-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 10px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.itunes-upnext-item:hover {
+  background: #dfe9f7;
+}
+
+.itunes-upnext-art {
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  border-radius: 2px;
+  background: linear-gradient(135deg, #c95b4e, #e69c3f);
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.itunes-upnext-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.itunes-upnext-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.itunes-upnext-name,
+.itunes-upnext-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.itunes-upnext-name {
+  font-weight: 500;
+  color: #1d1d1f;
+}
+
+.itunes-upnext-sub {
+  font-size: 10px;
+  color: #74757a;
+}
+
+.itunes-upnext-empty {
+  padding: 16px 12px;
+  color: #83848a;
+  font-size: 11px;
+}
+
+/* --- Get Info dialog ------------------------------------------------------ */
+
+.itunes-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.itunes-modal {
+  width: 420px;
+  max-width: calc(100vw - 40px);
+  max-height: calc(100vh - 80px);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #7e7f83;
+  border-radius: 6px;
+  background: #f0f0f2;
+  box-shadow:
+    0 18px 45px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 #ffffff;
+  overflow: hidden;
+}
+
+.itunes-modal-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  background: linear-gradient(#f7f7f8, #dcdde0);
+  border-bottom: 1px solid #b3b4b8;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.itunes-modal-body {
+  padding: 12px 14px;
+  overflow-y: auto;
+  background: #f7f7f8;
+}
+
+.itunes-getinfo-art {
+  float: left;
+  width: 72px;
+  height: 72px;
+  margin: 0 14px 10px 0;
+  border: 1px solid #b6b7ba;
+  border-radius: 3px;
+  background: linear-gradient(135deg, #c95b4e, #e69c3f);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 700;
+  overflow: hidden;
+}
+
+.itunes-getinfo-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.itunes-getinfo-grid {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  row-gap: 6px;
+  column-gap: 10px;
+  font-size: 11px;
+  clear: both;
+}
+
+.itunes-getinfo-key {
+  color: #66676c;
+  text-align: right;
+}
+
+.itunes-getinfo-value {
+  color: #1d1d1f;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.itunes-getinfo-note {
+  clear: both;
+  padding-top: 12px;
+  color: #83848a;
+  font-size: 10px;
+  font-style: italic;
+}
+
+.itunes-modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 9px 12px;
+  border-top: 1px solid #c2c3c6;
+  background: #e8e9eb;
+}
+
+.itunes-modal-foot button {
+  height: 24px;
+  padding: 0 16px;
+  border: 1px solid #9b9ca0;
+  border-radius: 4px;
+  background: linear-gradient(#ffffff, #e2e3e6);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.itunes-modal-foot button:hover {
+  background: linear-gradient(#ffffff, #eef0f3);
+}
+
+.itunes-coming-soon {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #7c7d82;
+  font-size: 12px;
+}
