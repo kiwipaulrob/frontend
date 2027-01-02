@@ -3,12 +3,17 @@ import { isExternalItem } from "@/plugins/api/helpers";
 import {
   EventType,
   MediaType,
+  Scope,
   type EventMessage,
   type FavoriteUpdate,
   type MediaItem,
   type MediaItemTypeOrItemMapping,
 } from "@/plugins/api/interfaces";
+import { authManager } from "@/plugins/auth";
 import { store } from "@/plugins/store";
+import type { ContextMenuItem } from "@/helpers/context_menu_item";
+import { Heart } from "@lucide/vue";
+import { markRaw } from "vue";
 
 interface FavoriteHolder {
   favorite?: boolean | null;
@@ -149,4 +154,64 @@ export function setRatingState(
   if (item && "provider_mappings" in item) {
     (item as MediaItem).user_rating = rating;
   }
+}
+
+/**
+ * How a caller that holds an item's favorite state itself (the player, whose
+ * state lives outside the queue item) works the favorite menu entries.
+ */
+export interface FavoriteMenuOptions {
+  /** The state the entry shows, when the caller holds it apart from the item. */
+  state?: boolean | null;
+  /** Called with the new state, so the caller's own state follows the item. */
+  onStateChange?: (favorite: boolean | null) => void;
+}
+
+/**
+ * Context-menu entries for the signed-in user's like on an item: "Add to
+ * favorites" while it is not liked (a dislike is replaced by the like) and
+ * "Remove from favorites" while it is.
+ *
+ * The server resolves the library copy of a provider item itself, so a queue
+ * item can be liked without looking up its library id first.
+ *
+ * :param item: The item to act on; nothing is offered for an item that can not
+ *   hold a favorite state or for a user without library write access.
+ */
+export function getFavoriteMenuItems(
+  item: MediaItemTypeOrItemMapping,
+  options: FavoriteMenuOptions = {},
+): ContextMenuItem[] {
+  if (!authManager.hasScope(Scope.LIBRARY_WRITE) || !canHoldFavorite(item)) {
+    return [];
+  }
+  const current =
+    options.state === undefined ? favoriteState(item) : options.state;
+  const change = (favorite: boolean | null) => {
+    const previous =
+      options.state === undefined ? favoriteState(item) : options.state;
+    setFavoriteState(item, favorite);
+    options.onStateChange?.(favorite);
+    api.setFavorite(item, favorite).catch(() => {
+      setFavoriteState(item, previous);
+      options.onStateChange?.(previous);
+    });
+  };
+  return current === true
+    ? [
+        {
+          label: "favorites_remove",
+          labelArgs: [],
+          action: () => change(null),
+          icon: markRaw(Heart),
+        },
+      ]
+    : [
+        {
+          label: "favorites_add",
+          labelArgs: [],
+          action: () => change(true),
+          icon: markRaw(Heart),
+        },
+      ];
 }
