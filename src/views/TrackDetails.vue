@@ -1,6 +1,7 @@
 <template>
   <section ref="pageRoot" class="track-details">
     <TrackHero
+      v-model:follow-playing="followPlaying"
       :item="itemDetails"
       :backdrop="backdrop.url"
       :blur-backdrop="backdrop.blurred"
@@ -88,6 +89,9 @@
 </template>
 
 <script setup lang="ts">
+import { store } from "@/plugins/store";
+import { openCurrentTrackDetails } from "@/helpers/now_playing";
+
 import DetailAdminCard from "@/components/details/DetailAdminCard.vue";
 import DetailTextRow from "@/components/details/DetailTextRow.vue";
 import MediaRowList from "@/components/details/MediaRowList.vue";
@@ -131,6 +135,16 @@ export interface Props {
 const props = defineProps<Props>();
 
 const itemDetails = ref<Track>();
+const followPlaying = ref(false);
+const activePlayer = computed(() => store.activePlayer);
+
+watch(
+  () => activePlayer.value?.current_media?.uri,
+  (newUri) => {
+    if (!followPlaying.value || !newUri) return;
+    openCurrentTrackDetails();
+  },
+);
 const rowsEditorOpen = ref(false);
 const pageRoot = ref<HTMLElement>();
 const { startAtTop } = useHistoryScrollRestore(pageRoot);
