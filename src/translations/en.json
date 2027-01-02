@@ -145,6 +145,17 @@
     "playlist": "Playlist",
     "added": "Added",
     "playlist_tracks": "Playlist tracks",
+    "playlist_folder_tree": {
+        "collapse": "Close folder",
+        "drop_root": "Drop here to move to the top level",
+        "empty": "No playlists here yet.",
+        "expand": "Open folder",
+        "list_view": "List",
+        "load_failed": "Could not load the playlist folders",
+        "loading": "Loading playlists…",
+        "move_failed": "Could not move it",
+        "tree_view": "Folders"
+    },
     "playlists": "Playlists",
     "previous_episode": "Previous episode",
     "episode_number": "Episode {0}",

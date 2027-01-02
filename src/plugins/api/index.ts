@@ -56,6 +56,7 @@ import {
   type PlayerQueue,
   type PlayerSource,
   type Playlist,
+  type PlaylistFolder,
   type PlaylistAccess,
   type ProviderInstance,
   type QueueItem,
@@ -1220,6 +1221,56 @@ export class MusicAssistantApi {
     return this.sendCommand("music/playlists/set_folder", {
       item_id: itemId,
       folder,
+    });
+  }
+
+  /** Every playlist folder with its parent and direct playlist count. */
+  public getPlaylistFolderTree(): Promise<PlaylistFolder[]> {
+    return this.sendCommand("music/playlists/folders", {});
+  }
+
+  public createPlaylistFolder(
+    name: string,
+    parent_id: number | null = null,
+  ): Promise<PlaylistFolder> {
+    return this.sendCommand("music/playlists/create_folder", {
+      name,
+      parent_id,
+    });
+  }
+
+  public renamePlaylistFolder(
+    folder_id: number,
+    name: string,
+  ): Promise<PlaylistFolder> {
+    return this.sendCommand("music/playlists/rename_folder", {
+      folder_id,
+      name,
+    });
+  }
+
+  public movePlaylistFolder(
+    folder_id: number,
+    parent_id: number | null = null,
+  ): Promise<PlaylistFolder> {
+    return this.sendCommand("music/playlists/move_folder", {
+      folder_id,
+      parent_id,
+    });
+  }
+
+  public deletePlaylistFolder(folder_id: number): Promise<void> {
+    return this.sendCommand("music/playlists/delete_folder", { folder_id });
+  }
+
+  /** File a Music Assistant playlist under a folder id; null unfiles it. */
+  public setPlaylistFolderId(
+    item_id: string,
+    folder_id: number | null,
+  ): Promise<Playlist> {
+    return this.sendCommand("music/playlists/set_folder", {
+      item_id,
+      folder_id,
     });
   }
 
