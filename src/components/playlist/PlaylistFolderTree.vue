@@ -124,11 +124,29 @@ const rows = computed(() =>
   buildPlaylistTreeRows(playlists.value, folders.value, expanded.value),
 );
 
+// the tree needs every library playlist at once; the listing is paged, so walk the
+// pages until a short one rather than asking for an arbitrary large limit
+const PLAYLIST_PAGE_SIZE = 500;
+
+async function loadAllLibraryPlaylists(): Promise<Playlist[]> {
+  const all: Playlist[] = [];
+  for (let offset = 0; ; offset += PLAYLIST_PAGE_SIZE) {
+    const page = await api.getLibraryPlaylists(
+      undefined,
+      undefined,
+      PLAYLIST_PAGE_SIZE,
+      offset,
+    );
+    all.push(...page);
+    if (page.length < PLAYLIST_PAGE_SIZE) return all;
+  }
+}
+
 async function reload(): Promise<void> {
   try {
     const [folderList, playlistList] = await Promise.all([
       api.getPlaylistFolders(),
-      api.getLibraryPlaylists(undefined, undefined, 5000, 0),
+      loadAllLibraryPlaylists(),
     ]);
     folders.value = folderList;
     playlists.value = playlistList;
