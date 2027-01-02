@@ -1,36 +1,61 @@
 <template>
-  <ItemsListing
-    ref="listingRef"
-    fill-height
-    itemtype="playlists"
-    path="libraryplaylists"
-    :show-duration="false"
-    :show-provider="true"
-    :show-favorites-only-filter="true"
-    :load-paged-data="loadItems"
-    :show-library="true"
-    :sort-listing="ListingType.LIBRARY_PLAYLISTS"
-    library-toolbar
-    :update-available="updateAvailable"
-    :title="$t('playlists')"
-    :allow-key-hooks="true"
-    :show-search-button="true"
-    :show-genre-filter="true"
-    :extra-menu-items="extraMenuItems"
-    :icon="ListMusic"
-    :restore-state="true"
-    :total="total"
-    :show-provider-filter="true"
-  >
-    <template #empty>
-      <LibraryEmptyState :media-type="MediaType.PLAYLIST" />
-    </template>
-  </ItemsListing>
+  <div class="flex h-full flex-col">
+    <div
+      class="flex items-center gap-1 px-3 pt-2"
+      data-testid="library-playlists-view-switch"
+    >
+      <Button
+        size="sm"
+        :variant="foldersView ? 'ghost' : 'secondary'"
+        @click="setFoldersView(false)"
+      >
+        {{ $t("playlist_folder_tree.list_view") }}
+      </Button>
+      <Button
+        size="sm"
+        :variant="foldersView ? 'secondary' : 'ghost'"
+        @click="setFoldersView(true)"
+      >
+        {{ $t("playlist_folder_tree.tree_view") }}
+      </Button>
+    </div>
+    <PlaylistFolderTree v-if="foldersView" class="min-h-0 flex-1" />
+    <ItemsListing
+      v-else
+      ref="listingRef"
+      fill-height
+      itemtype="playlists"
+      path="libraryplaylists"
+      :show-duration="false"
+      :show-provider="true"
+      :show-favorites-only-filter="true"
+      :load-paged-data="loadItems"
+      :show-library="true"
+      :sort-listing="ListingType.LIBRARY_PLAYLISTS"
+      library-toolbar
+      :update-available="updateAvailable"
+      :title="$t('playlists')"
+      :allow-key-hooks="true"
+      :show-search-button="true"
+      :show-genre-filter="true"
+      :extra-menu-items="extraMenuItems"
+      :icon="ListMusic"
+      :restore-state="true"
+      :total="total"
+      :show-provider-filter="true"
+    >
+      <template #empty>
+        <LibraryEmptyState :media-type="MediaType.PLAYLIST" />
+      </template>
+    </ItemsListing>
+  </div>
 </template>
 
 <script setup lang="ts">
 import ItemsListing, { LoadDataParams } from "@/components/ItemsListing.vue";
 import LibraryEmptyState from "@/components/LibraryEmptyState.vue";
+import PlaylistFolderTree from "@/components/playlist/PlaylistFolderTree.vue";
+import { Button } from "@/components/ui/button";
 import { SMART_PLAYLIST_PROVIDER_DOMAIN } from "@/components/smart_playlist/constants";
 import { ToolBarMenuItem } from "@/components/Toolbar.vue";
 import { onLibrarySyncCompleted } from "@/composables/useLibrarySync";
@@ -62,6 +87,14 @@ const updateAvailable = ref(false);
 const { total, setTotal, loadTotal } = useListingTotal();
 const extraMenuItems = ref<ToolBarMenuItem[]>([]);
 const listingRef = ref<InstanceType<typeof ItemsListing>>();
+
+// the playlists are listed as flat rows or as a folder tree, remembered per browser
+const FOLDERS_VIEW_KEY = "library_playlists.folders_view";
+const foldersView = ref(localStorage.getItem(FOLDERS_VIEW_KEY) === "1");
+const setFoldersView = function (value: boolean) {
+  foldersView.value = value;
+  localStorage.setItem(FOLDERS_VIEW_KEY, value ? "1" : "0");
+};
 
 const loadItems = async function (params: LoadDataParams) {
   updateAvailable.value = false;

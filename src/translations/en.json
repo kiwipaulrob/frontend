@@ -141,6 +141,17 @@
     "players_need_setup": "A new device was discovered that needs to be set up | {count} new devices were discovered that need to be set up",
     "playlist": "Playlist",
     "playlist_tracks": "Playlist tracks",
+    "playlist_folder_tree": {
+        "collapse": "Close folder",
+        "drop_root": "Drop here to move to the top level",
+        "empty": "No playlists here yet.",
+        "expand": "Open folder",
+        "list_view": "List",
+        "load_failed": "Could not load the playlist folders",
+        "loading": "Loading playlists…",
+        "move_failed": "Could not move it",
+        "tree_view": "Folders"
+    },
     "playlists": "Playlists",
     "previous_episode": "Previous episode",
     "episode_number": "Episode {0}",

@@ -1482,6 +1482,22 @@ export interface Playlist extends MediaItem {
   // summaries that leave out null fields, so the key may be missing. Its owner
   // is a user id, unrelated to the display name in owner
   access?: PlaylistAccess | null;
+  // folder: the path of the folder this playlist is filed under, e.g.
+  // "Nuggets / Draft". It mirrors folder_id and is left out when unfiled.
+  folder?: string | null;
+  // folder_id: id of the PlaylistFolder this playlist is filed in; null or
+  // omitted when unfiled. Only Music Assistant's own playlists carry one
+  folder_id?: number | null;
+}
+
+// a playlist folder: a named row playlists file under, nested through
+// parent_id (null for a folder at the root). Siblings sort by name
+export interface PlaylistFolder {
+  item_id: number;
+  name: string;
+  parent_id: number | null;
+  // playlists filed directly in this folder, not counting its subfolders
+  playlist_count: number;
 }
 
 // track matching tier accepted when matching playlist tracks against a
