@@ -1335,6 +1335,9 @@ export interface MediaItem extends _MediaItemBase {
   // times the item has been played in the library; only present on full
   // items (never on slim listings), 0/absent when never played
   play_count?: number;
+  // times the item was skipped in the library (started, then abandoned
+  // before halfway); full items only, like play_count, tracks in practice
+  skip_count?: number;
   position?: number | null; //required for playlist tracks, optional for all other
   date_added?: string | null;
 }
