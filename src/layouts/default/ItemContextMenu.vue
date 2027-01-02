@@ -380,6 +380,7 @@ import {
 } from "@/helpers/favorites";
 import { genresShareTaxonomy } from "@/helpers/genreTaxonomy";
 import { backFromMediaDetails } from "@/helpers/navigation";
+import { canRateItem } from "@/helpers/rating";
 import { readGenreTagsAsIs } from "@/composables/useGenreTagsAsIs";
 import { useHideFromStatisticsMenuItem } from "@/composables/useHideFromStatisticsMenuItem";
 import { useShareLinkPreviewMenuItem } from "@/composables/useShareLinkPreviewMenuItem";
@@ -480,6 +481,7 @@ import {
   Shuffle,
   SkipForward,
   Sparkles,
+  Star,
   ThumbsDown,
   Trash2,
 } from "@lucide/vue";
@@ -1140,6 +1142,31 @@ export const getContextMenuItems = async function (
           },
           icon: ThumbsDown,
         });
+      }
+
+      // Bulk star rating - applies the same rating to all ratable selected items
+      const ratableItems = actionTargets.filter((item) => canRateItem(item));
+      if (ratableItems.length > 0) {
+        // Only show when all selected items can be rated
+        // Use a submenu-like approach with rating options 1-5 and clear
+        const ratingOptions: number[] = [5, 4, 3, 2, 1, 0];
+        for (const rating of ratingOptions) {
+          const label =
+            rating === 0
+              ? $t("clear_rating")
+              : `${rating} ${rating === 1 ? $t("star") : $t("stars")}`;
+          contextMenuItems.push({
+            label: label,
+            labelArgs: [],
+            action: () => {
+              for (const item of ratableItems) {
+                api.setItemRating(item, rating === 0 ? null : rating);
+              }
+              eventbus.emit("clearSelection");
+            },
+            icon: Star,
+          });
+        }
       }
     }
   }

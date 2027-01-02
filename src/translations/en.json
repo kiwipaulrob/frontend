@@ -4928,5 +4928,8 @@
             "seconds_left": "About {0} s left",
             "minutes_left": "About {0} min left"
         }
-    }
+    },
+  "clear_rating": "Clear rating",
+  "star": "star",
+  "stars": "stars"
 }
